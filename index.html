@@ -1,0 +1,1312 @@
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>中古車行情</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  /* 紅灰：沿用報告頁的色票（取自台積電官網），兩個系列色已檢核色覺障礙與對比。 */
+  --ground:#f0f0f0; --surface:#ffffff; --surface-2:#f7f7f7; --sunk:#e6e6e6;
+  --ink:#1a1a1a; --ink-2:#666666; --ink-3:#999999; --line:#d9d9d9; --line-2:#bfbfbf;
+  --brand:#b32a2a; --brand-soft:rgba(179,42,42,.08); --s2:#0079c0;
+  --warn-bg:#fbf1f1; --warn-ink:#8f2222;
+  --shadow:0 1px 2px rgba(0,0,0,.05), 0 10px 28px -18px rgba(0,0,0,.25);
+  --f-dsp:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3",system-ui,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#141414; --surface:#1f1f1f; --surface-2:#262626; --sunk:#0f0f0f;
+    --ink:#f0f0f0; --ink-2:#a6a6a6; --ink-3:#737373; --line:#333333; --line-2:#454545;
+    --brand:#e05c5c; --brand-soft:rgba(224,92,92,.10); --s2:#4ba3dc;
+    --warn-bg:#2a1a1a; --warn-ink:#f0a3a3;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 28px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#141414; --surface:#1f1f1f; --surface-2:#262626; --sunk:#0f0f0f;
+  --ink:#f0f0f0; --ink-2:#a6a6a6; --ink-3:#737373; --line:#333333; --line-2:#454545;
+  --brand:#e05c5c; --brand-soft:rgba(224,92,92,.10); --s2:#4ba3dc;
+  --warn-bg:#2a1a1a; --warn-ink:#f0a3a3;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 28px -18px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-body);
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--f-dsp);font-weight:700;margin:0;text-wrap:balance}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ---------- 版面 ---------- */
+.app{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:22px 2px 16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:10px;height:28px;background:var(--brand);border-radius:2px}
+.top h1{font-size:1.375rem;letter-spacing:-.015em}
+.fresh{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3)}
+.fresh b{color:var(--ink-2);font-weight:500}
+.layout{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+@media (min-width:920px){
+  .layout{grid-template-columns:300px minmax(0,1fr);align-items:start;gap:24px}
+  .filters{position:sticky;top:16px}
+}
+
+/* ---------- 篩選 ---------- */
+/* min-width:0 必要：grid 子元素預設不縮到比內容窄，不換行的按鈕列會把整頁撐寬 */
+.filters{display:flex;flex-direction:column;gap:14px;background:var(--surface);min-width:0;
+  border:1px solid var(--line);border-radius:12px;padding:16px}
+.more{border-top:1px solid var(--line);padding-top:12px}
+.more summary{cursor:pointer;font-size:.875rem;font-weight:600;color:var(--ink-2);list-style:none;
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"＋";font-family:var(--f-mono);color:var(--ink-3)}
+.more[open] summary::after{content:"－"}
+.more summary .sum{font-weight:400;color:var(--ink-3);font-size:.8125rem;margin-right:auto;margin-left:8px}
+.more .inner{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.fgroup{display:flex;flex-direction:column;gap:7px;min-width:0}
+.flabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-family:var(--f-mono);font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.flabel .aside{letter-spacing:0;text-transform:none;font-size:.6875rem}
+/* 手機上按鈕列橫向滑動；捲軸隱藏，被切掉一半的按鈕本身就提示還有更多 */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 2px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+@media (min-width:920px){.chips{flex-wrap:wrap;overflow:visible;padding-bottom:0}}
+.chip{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--line-2);
+  background:var(--surface);border-radius:999px;padding:5px 11px;font-size:.875rem;font-weight:600;
+  color:var(--ink-2);cursor:pointer;white-space:nowrap;transition:background .12s,color .12s,border-color .12s}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip .n{font-family:var(--f-mono);font-size:.6875rem;font-weight:500;color:var(--ink-3)}
+.chip[aria-pressed="true"] .n{color:var(--surface);opacity:.7}
+.chip:disabled{opacity:.38;cursor:default}
+.chip:disabled:hover{border-color:var(--line-2);color:var(--ink-2)}
+.hint{font-size:.8125rem;color:var(--ink-3);line-height:1.45}
+.reset{align-self:flex-start;background:none;border:0;padding:2px 0;color:var(--ink-2);
+  font-size:.8125rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.reset:hover{color:var(--brand)}
+
+/* ---------- 結果 ---------- */
+.results{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;
+  box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:1.0625rem;letter-spacing:-.005em}
+.card .sub{font-size:.875rem;color:var(--ink-2);margin-top:4px}
+
+.hero{display:grid;gap:16px}
+.cfg{font-family:var(--f-mono);font-size:.75rem;color:var(--ink-3);letter-spacing:.02em}
+.cfg b{color:var(--ink);font-weight:600}
+.slider label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-size:.875rem;color:var(--ink-2)}
+.slider output{font-family:var(--f-mono);font-size:.9375rem;font-weight:600;color:var(--ink)}
+.slider input{width:100%;margin:10px 0 0;accent-color:var(--brand);height:28px}
+.est .k{font-size:.875rem;color:var(--ink-2)}
+.est .big{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.est .big .v{font-family:var(--f-dsp);font-weight:700;font-size:clamp(2.6rem,9vw,3.6rem);
+  letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.est .big .u{font-size:1.125rem;font-weight:600;color:var(--ink-2)}
+.est .rng{font-family:var(--f-mono);font-size:.875rem;color:var(--ink-2);margin-top:8px}
+.est .empty{font-size:1.0625rem;font-weight:600;color:var(--ink-2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0}
+.stats div{background:var(--surface-2);padding:10px 12px;min-width:0}
+.stats dt{font-size:.75rem;color:var(--ink-3)}
+.stats dd{margin:2px 0 0;font-family:var(--f-mono);font-size:1rem;font-weight:600;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 12px;font-size:.875rem}
+
+.dp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.dp{background:var(--surface-2);border-radius:10px;padding:14px;min-width:0}
+.dp .k{font-size:.875rem;color:var(--ink-2)}
+.dp .v{display:flex;align-items:baseline;gap:4px;margin-top:4px}
+.dp .v b{font-family:var(--f-dsp);font-weight:700;font-size:clamp(1.9rem,6vw,2.4rem);
+  letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.dp .v span{font-size:1rem;font-weight:600;color:var(--ink-2)}
+.dp .w{font-family:var(--f-mono);font-size:.8125rem;color:var(--ink-2);margin-top:6px}
+.dp .tag{display:inline-block;margin-top:8px;font-size:.75rem;color:var(--warn-ink);
+  background:var(--warn-bg);border-radius:999px;padding:2px 9px}
+.dp.na .v b{color:var(--ink-3);font-size:1.25rem}
+
+/* 甜蜜點、持有成本、划算試算 */
+.sweet{border-left:3px solid var(--brand);background:var(--brand-soft);border-radius:0 8px 8px 0;
+  padding:12px 14px;margin-top:12px;font-size:.9375rem;line-height:1.6}
+.own-in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;margin-top:14px}
+.own-in .fgroup{min-width:220px;flex:1 1 220px}
+.own-in input[type=range]{width:100%;accent-color:var(--brand);height:26px;margin:0}
+.own-sum{margin-top:14px;font-size:.9375rem;line-height:1.65}
+tr.best td{background:var(--brand-soft)}
+tr.best td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+td.flags{text-align:left;white-space:normal;min-width:130px;font-family:var(--f-body)}
+.flag{display:inline-block;font-size:.6875rem;color:var(--ink-2);background:var(--sunk);
+  border-radius:999px;padding:1px 7px;margin:1px 3px 1px 0;white-space:nowrap}
+.flag.hot{color:var(--warn-ink);background:var(--warn-bg)}
+.flag.best{color:var(--surface);background:var(--brand)}
+.deal-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:14px}
+.deal-form label{display:flex;flex-direction:column;gap:4px;font-size:.8125rem;color:var(--ink-2);min-width:0}
+.deal-form input,.deal-form select{font-family:var(--f-mono);font-size:.9375rem;color:var(--ink);
+  background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+.deal-out{display:grid;gap:10px;margin-top:16px}
+.verdict{justify-self:start;font-weight:700;font-size:.9375rem;border-radius:999px;padding:4px 12px}
+.verdict.low{background:color-mix(in srgb,var(--s2) 14%,transparent);color:var(--s2)}
+.verdict.fair{background:var(--sunk);color:var(--ink)}
+.verdict.high{background:var(--brand-soft);color:var(--brand)}
+.deal-out .line{font-size:.9375rem;line-height:1.6}
+.deal-out .line b{font-family:var(--f-mono)}
+
+.chart{position:relative;margin-top:12px;min-height:220px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.8125rem;color:var(--ink-2)}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.lg-dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}
+.lg-hollow{width:9px;height:9px;border-radius:50%;border:2px solid var(--brand)}
+.lg-bar{width:6px;height:14px;border-radius:3px;background:var(--ink-3);opacity:.5}
+.lg-pt{width:6px;height:6px;border-radius:50%;background:var(--ink-3);opacity:.6}
+.lg-line{width:18px;height:0;border-top:2px solid var(--brand)}
+.lg-line.alt{border-top-color:var(--ink-2)}
+.note{margin-top:10px;font-size:.875rem;color:var(--ink-2);background:var(--surface-2);
+  border-radius:8px;padding:10px 12px}
+
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:.875rem}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--f-mono);font-size:.6875rem;font-weight:500;letter-spacing:.08em;
+  color:var(--ink-3);border-bottom:1px solid var(--line-2)}
+td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--f-body)}
+tr.sel td{background:var(--brand-soft)}
+tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+td.muted{color:var(--ink-3)}
+
+.tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--surface);
+  font-size:.8125rem;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:240px;
+  box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.tip b{font-family:var(--f-mono)}
+footer{font-size:.8125rem;color:var(--ink-3);line-height:1.7;padding:6px 2px 0}
+footer p+p{margin-top:6px}
+.legal{display:grid;gap:18px;border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+@media (min-width:720px){.legal{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px}}
+.legal h3{font-family:var(--f-body);font-size:.8125rem;font-weight:600;color:var(--ink-2);margin:0 0 6px}
+.legal ul,.legal ol{margin:0 0 8px;padding-left:1.25em}
+.legal li+li{margin-top:4px}
+.legal b{color:var(--ink-2);font-weight:600}
+.legal a{color:var(--ink-2);text-underline-offset:2px}
+.legal a:hover{color:var(--brand)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><h1 id="heading">中古車行情</h1></div>
+    <p class="fresh">開價資料 <b id="fresh"></b>　·　下次更新 <b id="next"></b></p>
+  </header>
+
+  <div class="layout">
+    <aside class="filters" aria-label="篩選條件">
+      <div class="fgroup"><div class="flabel">車系</div><div class="chips" id="f-model" role="group" aria-label="車系"></div></div>
+      <div class="fgroup"><div class="flabel">年份</div><div class="chips" id="f-year" role="group" aria-label="年份"></div></div>
+      <div class="fgroup"><div class="flabel">車型</div><div class="chips" id="f-fam" role="group" aria-label="車型"></div></div>
+      <div class="fgroup" id="g-adas" hidden>
+        <div class="flabel" id="l-adas">配備</div>
+        <div class="chips" id="f-adas" role="group" aria-label="配備"></div>
+        <p class="hint">「未標示」不等於沒有：多數賣家沒寫配備。</p>
+      </div>
+      <details class="more" id="more">
+        <summary>更多條件<span class="sum" id="more-sum"></span></summary>
+        <div class="inner">
+          <div class="fgroup"><div class="flabel">世代</div><div class="chips" id="f-gen" role="group" aria-label="世代"></div></div>
+          <div class="fgroup"><div class="flabel">來源</div><div class="chips" id="f-src" role="group" aria-label="來源"></div></div>
+          <div class="fgroup">
+            <div class="flabel">里程級距</div>
+            <div class="chips" id="f-w" role="group" aria-label="里程級距寬度"></div>
+          </div>
+        </div>
+      </details>
+      <button class="reset" id="reset" type="button">清除條件</button>
+    </aside>
+
+    <main class="results">
+      <section class="card hero" aria-live="polite">
+        <p class="cfg" id="cfg"></p>
+        <div class="slider">
+          <label for="km"><span>你的里程</span><output id="km-out" for="km"></output></label>
+          <input type="range" id="km" min="0" max="200000" step="1000" value="60000">
+        </div>
+        <div class="est" id="est"></div>
+        <dl class="stats">
+          <div><dt>在售台數</dt><dd id="st-n"></dd></div>
+          <div><dt>全里程中位數</dt><dd id="st-med"></dd></div>
+          <div><dt>開價區間（萬）</dt><dd id="st-rng"></dd></div>
+        </dl>
+        <div class="warn" id="warn" hidden></div>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <h2>跌價幅度</h2>
+        <p class="sub" id="dp-sub"></p>
+        <div class="dp-grid">
+          <div class="dp" id="dp-age"></div>
+          <div class="dp" id="dp-km"></div>
+        </div>
+        <p class="note" id="dp-note"></p>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <h2>折舊曲線：幾年的車最划算</h2>
+        <p class="sub" id="cv-sub"></p>
+        <div class="sweet" id="cv-sweet"></div>
+        <div class="chart" id="c-age"></div>
+        <div class="legend">
+          <span><i class="lg-dot"></i>各車齡的相對價格</span>
+          <span><i class="lg-hollow"></i>樣本少於 5 台</span>
+          <span><i class="lg-line"></i>標紅的跌幅＝明顯高於同世代的正常跌幅</span>
+        </div>
+        <p class="note" id="cv-note"></p>
+      </section>
+
+      <section class="card">
+        <h2>持有成本試算</h2>
+        <p class="sub">買進某個車齡的車，開幾年後賣掉，平均每年花掉多少。</p>
+        <div class="own-in">
+          <div class="fgroup">
+            <div class="flabel">打算開幾年</div>
+            <div class="chips" id="f-hold" role="group" aria-label="持有年數">
+              <button type="button" class="chip" data-v="1">1 年</button>
+              <button type="button" class="chip" data-v="2">2 年</button>
+              <button type="button" class="chip" data-v="3">3 年</button>
+              <button type="button" class="chip" data-v="4">4 年</button>
+              <button type="button" class="chip" data-v="5">5 年</button>
+            </div>
+          </div>
+          <div class="fgroup slider">
+            <label for="ak"><span>每年開多少公里</span><output id="ak-out" for="ak"></output></label>
+            <input type="range" id="ak" min="0.5" max="4" step="0.5" value="1.5">
+          </div>
+        </div>
+        <p class="own-sum" id="own-sum"></p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>買入</th><th>買價</th><th id="own-sell-h">賣價</th><th>每年成本</th><th id="own-gap-h">比甜蜜點多花</th><th style="text-align:left">備註</th></tr></thead>
+            <tbody id="own-body"></tbody>
+          </table>
+        </div>
+        <p class="note" id="own-note"></p>
+      </section>
+
+      <section class="card">
+        <h2>這台划算嗎</h2>
+        <p class="sub">輸入你看中的那台車，和同條件的在售車比一比。</p>
+        <div class="deal-form">
+          <label>年份<select id="d-year"></select></label>
+          <label>里程（萬公里）<input id="d-km" type="number" min="0" max="40" step="0.1" inputmode="decimal"></label>
+          <label>車型<select id="d-fam"></select></label>
+          <label id="d-adas-wrap">配備<select id="d-adas"></select></label>
+          <label>開價（萬）<input id="d-price" type="number" min="10" max="800" step="0.1" inputmode="decimal"></label>
+        </div>
+        <div class="deal-out" id="deal-out" aria-live="polite"></div>
+      </section>
+
+      <section class="card">
+        <h2>依里程級距的開價</h2>
+        <p class="sub">每一格是一個里程級距。紅點是中位數，灰條是中間一半車輛的價格範圍，淡灰點是個別在售車。</p>
+        <div class="chart" id="c-km"></div>
+        <div class="legend">
+          <span><i class="lg-dot"></i>中位數</span>
+          <span><i class="lg-hollow"></i>只有 1 台，不代表行情</span>
+          <span><i class="lg-bar"></i>中間 50% 價格</span>
+          <span><i class="lg-pt"></i>個別車輛</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>每月開價走勢</h2>
+        <p class="sub" id="trend-sub"></p>
+        <div class="chart" id="c-trend"></div>
+        <div class="legend">
+          <span><i class="lg-line"></i><span id="lg-sel">你的里程級距</span></span>
+          <span><i class="lg-line alt"></i>全里程</span>
+        </div>
+        <p class="note" id="trend-note" hidden></p>
+      </section>
+
+      <section class="card">
+        <h2>級距明細</h2>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>里程級距</th><th>台數</th><th>中位數</th><th>中間 50%</th><th>最低–最高</th></tr></thead>
+            <tbody id="t-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="legal">
+        <section>
+          <h3>資料來源</h3>
+          <ul id="legal-sources"></ul>
+          <p>每月彙整一次，本頁資料截至 <b id="legal-date"></b>。本站僅呈現統計彙整結果（中位數、區間、走勢與推估值），不轉載原始刊登內容、照片或賣家聯絡資訊。</p>
+        </section>
+        <section>
+          <h3>免責聲明</h3>
+          <ol>
+            <li>本站數據為各平台賣方<b>開價</b>之統計，並非實際成交價，亦不代表任何特定車輛之實際價值。</li>
+            <li>跌價幅度、甜蜜點、持有成本、合理價等數字，皆依公開資料以統計模型推估，可能因樣本不足、刊登資訊錯誤，或同一車輛同時刊登於多個平台而重複計入等原因產生誤差。本站不保證資料之正確性、完整性與即時性。</li>
+            <li>本站內容僅供參考，不構成任何購車、售車、投資或財務上之建議。使用者應自行查證車況（包括事故、泡水、電池健康度等）並審慎判斷；因使用或信賴本站資訊所生之任何損失，本站不負賠償責任。</li>
+            <li id="legal-trademark"></li>
+            <li>如權利人認為本站內容有不當之處，請透過
+              <a id="legal-issues" target="_blank" rel="noopener noreferrer">GitHub</a>
+              告知，我們將儘速處理或移除。</li>
+          </ol>
+        </section>
+      </footer>
+    </main>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script id="webdata" type="application/json">{"v": 1, "enc": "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"}</script>
+<script>
+(async function(){
+  "use strict";
+  /* ---------- 載入資料 ----------
+     本機版的資料是明文；公開版是 AES-GCM 加密，鑰匙放在網址 #key=… 裡。
+     # 後面的部分瀏覽器不會送給伺服器，所以主機上只有加密內容。 */
+  function b64(s){
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  }
+  async function loadData(payload, key){
+    if (!payload.enc) return payload;
+    if (!key || !(window.crypto && crypto.subtle)) return null;
+    const raw = b64(payload.enc);
+    const k = await crypto.subtle.importKey("raw", b64(key), "AES-GCM", false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, k, raw.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  function showLocked(hasKey){
+    document.getElementById("fresh").textContent = "—";
+    document.getElementById("next").textContent = "—";
+    document.querySelector(".layout").innerHTML = `<section class="card" style="max-width:560px">
+      <h2>${hasKey ? "這個連結無法開啟" : "需要完整連結才能開啟"}</h2>
+      <p class="sub" style="margin-top:8px">${hasKey
+        ? "連結裡的鑰匙不正確或已經更換。請向提供連結的人索取最新的完整連結。"
+        : "這個頁面只開放給收到連結的人。完整連結的最後面會有一段 <code>#key=…</code>，少了它就無法顯示內容。"}</p>
+    </section>`;
+  }
+  const KEY = new URLSearchParams(location.hash.slice(1)).get("key");
+  let D = null;
+  try { D = await loadData(JSON.parse(document.getElementById("webdata").textContent), KEY); }
+  catch (e) { D = null; }
+  if (!D){ showLocked(!!KEY); return; }
+
+  const F = D.fields;
+  const ROWS = D.rows.map(r => Object.fromEntries(F.map((k, i) => [k, r[i]])));
+  const LATEST = D.months.length - 1;
+  const $ = id => document.getElementById(id);
+  const wan = v => v / 1e4;
+  const fmt1 = v => (v / 1e4).toFixed(1);
+  const fmt0 = v => (v / 1e4).toFixed(0);
+
+  /* ---------- 統計 ---------- */
+  function q(sorted, p){
+    if (!sorted.length) return null;
+    const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+  }
+  function stats(list){
+    const s = list.map(r => r.price).sort((a, b) => a - b);
+    return { n: s.length, med: q(s, .5), p25: q(s, .25), p75: q(s, .75), min: s[0], max: s[s.length-1] };
+  }
+
+  /* ---------- 配備維度 ----------
+     依品牌而異：Tesla 是 ADAS（FSD／EAP／AP）。Porsche 的配備在 8891 刊登上抓不到，
+     資料檔會給 null，整個配備篩選與相關控制項都跟著消失，而不是顯示一欄全是「未標示」。 */
+  const EQUIP = D.equipment || null;
+  const EQ_ORDER = EQUIP ? EQUIP.order : [];
+
+  /* ---------- 狀態：網址 hash 優先，其次本機記憶，最後是預設值 ---------- */
+  const DEFAULT = { m: 0, y: "all", f: "all", a: "all", g: "all", s: "all", w: null, k: null, h: 3, ak: 1.5 };
+  const state = { ...DEFAULT };
+  function readState(){
+    Object.assign(state, DEFAULT);
+    // 網址裡除了鑰匙之外有篩選條件，就以網址為準；否則用本機記住的上次選擇
+    let src = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+    delete src.key;
+    if (!Object.keys(src).length){
+      try { src = JSON.parse(localStorage.getItem("ct-web-state") || "{}"); } catch (e) { src = {}; }
+    }
+    for (const k of Object.keys(DEFAULT)) if (src[k] != null && src[k] !== "") state[k] = src[k];
+    state.m = Math.max(0, D.models.indexOf(state.m) >= 0 ? D.models.indexOf(state.m) : Number(state.m) || 0);
+    if (state.m >= D.models.length) state.m = 0;
+    state.w = state.w ? Number(state.w) : null;
+    state.k = state.k ? Number(state.k) : null;
+    state.h = Math.min(5, Math.max(1, Number(state.h) || 3));
+    state.ak = Math.min(4, Math.max(0.5, Number(state.ak) || 1.5));
+  }
+  function writeState(){
+    const o = { m: D.models[state.m], y: state.y, f: state.f, a: state.a, g: state.g, s: state.s,
+                w: state.w, k: state.k, h: state.h, ak: state.ak };
+    const p = new URLSearchParams();
+    if (KEY) p.set("key", KEY);          // 改條件時不能把鑰匙洗掉，否則複製網址分享會變成打不開
+    for (const [k, v] of Object.entries(o))
+      if (v != null && v !== "all" && !(k in DEFAULT && k !== "m" && v === DEFAULT[k])) p.set(k, v);
+    try { history.replaceState(null, "", "#" + p.toString()); } catch (e) {}
+    try { localStorage.setItem("ct-web-state", JSON.stringify(o)); } catch (e) {}
+  }
+
+  /* ---------- 篩選 ---------- */
+  const FACETS = {
+    y: { key: "year", box: "f-year" },
+    f: { key: "fam",  box: "f-fam"  },
+    ...(EQUIP ? { a: { key: "adas", box: "f-adas" } } : {}),
+    g: { key: "gen",  box: "f-gen"  },
+    s: { key: "src",  box: "f-src"  },
+  };
+  const val = (facet, v) => facet === "y" ? Number(v) : Number(v);
+  function match(r, except){
+    if (r.model !== state.m) return false;
+    for (const [f, spec] of Object.entries(FACETS)){
+      if (f === except || state[f] === "all") continue;
+      if (r[spec.key] !== val(f, state[f])) return false;
+    }
+    return true;
+  }
+  const rowsFor = (month, except) => ROWS.filter(r => r.month === month && match(r, except));
+
+  function optionsFor(f){
+    const base = ROWS.filter(r => r.month === LATEST && r.model === state.m);
+    if (f === "y"){
+      const ys = [...new Set(base.map(r => r.year))].filter(Boolean).sort((a, b) => b - a);
+      return ys.map(y => ({ v: y, label: String(y) }));
+    }
+    if (f === "f") return D.families.order.map((c, i) => ({ v: i, label: D.families.label[c] }))
+      .filter(o => base.some(r => r.fam === o.v));
+    if (f === "a") return EQ_ORDER.map((c, i) => ({ v: i, label: EQUIP.label[c] }))
+      .filter(o => base.some(r => r.adas === o.v));
+    if (f === "g"){
+      const mk = D.models[state.m], rng = (D.generations.range[mk] || {});
+      return D.generations.order.map((c, i) => ({ v: i,
+        label: D.generations.label[c] + (rng[c] ? `（${rng[c]}）` : "") }))
+        .filter(o => base.some(r => r.gen === o.v));
+    }
+    if (f === "s") return D.sources.map((c, i) => ({ v: i, label: D.source_label[c] }))
+      .filter(o => base.some(r => r.src === o.v));
+    return [];
+  }
+
+  function renderChips(){
+    // 車系
+    $("f-model").innerHTML = D.models.map((mk, i) => {
+      const n = ROWS.filter(r => r.month === LATEST && r.model === i).length;
+      return `<button type="button" class="chip" data-v="${i}" aria-pressed="${i === state.m}">`
+        + `${D.model_label[mk]}<span class="n">${n}</span></button>`;
+    }).join("");
+    // 其他篩選：數字是「其他條件不變時，選這個會有幾台」
+    for (const [f, spec] of Object.entries(FACETS)){
+      const pool = rowsFor(LATEST, f);
+      const opts = optionsFor(f);
+      if (state[f] !== "all" && !opts.some(o => String(o.v) === String(state[f]))) state[f] = "all";
+      const all = `<button type="button" class="chip" data-v="all" aria-pressed="${state[f] === "all"}">`
+        + `全部<span class="n">${pool.length}</span></button>`;
+      $(spec.box).innerHTML = all + opts.map(o => {
+        const n = pool.filter(r => r[spec.key] === o.v).length;
+        const on = String(state[f]) === String(o.v);
+        return `<button type="button" class="chip" data-v="${o.v}" aria-pressed="${on}"${n === 0 && !on ? " disabled" : ""}>`
+          + `${o.label}<span class="n">${n}</span></button>`;
+      }).join("");
+    }
+    // 級距寬度
+    const sug = D.bucket_suggest[D.models[state.m]];
+    $("f-w").innerHTML = [1.5, 3, 4.5].map(w =>
+      `<button type="button" class="chip" data-v="${w}" aria-pressed="${w === state.w}">${w} 萬${w === sug ? '<span class="n">建議</span>' : ""}</button>`).join("");
+    // 收合時也要看得出進階條件有沒有被改過
+    const extra = [];
+    if (state.g !== "all") extra.push(D.generations.label[D.generations.order[state.g]]);
+    if (state.s !== "all") extra.push(D.source_label[D.sources[state.s]]);
+    if (state.w !== sug) extra.push(state.w + " 萬級距");
+    $("more-sum").textContent = extra.length ? extra.join("・") : "";
+  }
+
+  function onChip(boxId, fn){
+    $(boxId).addEventListener("click", e => {
+      const b = e.target.closest("button.chip");
+      if (!b || b.disabled) return;
+      fn(b.dataset.v);
+      update();
+    });
+  }
+  onChip("f-model", v => {
+    state.m = Number(v); state.y = state.f = state.g = "all"; state.w = null; state.k = null;
+  });
+  for (const f of Object.keys(FACETS)) onChip(FACETS[f].box, v => { state[f] = v; });
+  onChip("f-w", v => { state.w = Number(v); });
+  $("reset").addEventListener("click", () => {
+    Object.assign(state, { ...DEFAULT, m: state.m });
+    update();
+  });
+  $("km").addEventListener("input", e => { state.k = Number(e.target.value); renderResults(); writeState(); });
+  $("f-hold").addEventListener("click", e => {
+    const b = e.target.closest("button.chip");
+    if (!b) return;
+    state.h = Number(b.dataset.v); renderOwnership(); writeState();
+  });
+  $("ak").addEventListener("input", e => { state.ak = Number(e.target.value); renderOwnership(); writeState(); });
+  for (const id of ["d-year", "d-km", "d-fam", "d-adas", "d-price"])
+    $(id).addEventListener("input", () => renderDealResult());
+
+  /* ---------- 結果 ---------- */
+  const W = () => state.w * 1e4;
+  const bucketOf = km => Math.floor(km / W());
+  const bucketLabel = b => `${(b * state.w).toFixed(1).replace(/\.0$/, "")}–${((b + 1) * state.w).toFixed(1).replace(/\.0$/, "")} 萬`;
+
+  function update(){
+    const mk = D.models[state.m];
+    if (!state.w) state.w = D.bucket_suggest[mk] || 3;
+    renderChips();
+    const cur = rowsFor(LATEST);
+    const all = ROWS.filter(r => r.month === LATEST && r.model === state.m);
+    const kms = (cur.length ? cur : all).map(r => r.km).sort((a, b) => a - b);
+    const maxKm = Math.max(40000, Math.ceil((all.length ? Math.max(...all.map(r => r.km)) : 150000) / 10000) * 10000);
+    const slider = $("km");
+    slider.max = maxKm;
+    if (state.k == null) state.k = Math.round((q(kms, .5) || 60000) / 1000) * 1000;
+    state.k = Math.min(state.k, maxKm);
+    slider.value = state.k;
+    renderResults();
+    renderDepreciation();
+    renderSweet();
+    renderDeal();
+    writeState();
+  }
+
+  /* ---------- 跌價幅度 ----------
+     ln(開價) = a + b·車齡 + c·里程萬公里 + 其他條件的虛擬變數
+     直接比新舊車的價差會把里程、車型、世代的差異全算成折舊，所以一起放進迴歸：
+     b 是「里程不變、多一年」的跌幅，c 是「年份不變、多跑一萬公里」的跌幅。
+     已被篩選固定的條件不必控制；年份篩選在這裡不套用——同一年份的車算不出每年跌幅。 */
+  const SNAP_YEAR = Number(D.months[LATEST].slice(0, 4));
+  const CONTROLS = [["f", "fam", "車型"], ...(EQUIP ? [["a", "adas", "配備"]] : []),
+                    ["s", "src", "來源"], ["g", "gen", "世代"]];
+
+  function ols(X, y){
+    const n = X.length, k = X[0].length;
+    const A = Array.from({ length: k }, (_, a) => {
+      const row = new Array(2 * k).fill(0); row[k + a] = 1; return row;
+    });
+    for (const xi of X) for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) A[a][b] += xi[a] * xi[b];
+    for (let c = 0; c < k; c++){                       // Gauss-Jordan 求 (X'X)⁻¹
+      let p = c;
+      for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (Math.abs(A[p][c]) < 1e-9) return null;       // 共線，交給呼叫端減少控制變數
+      [A[c], A[p]] = [A[p], A[c]];
+      const d = A[c][c];
+      for (let j = 0; j < 2 * k; j++) A[c][j] /= d;
+      for (let r = 0; r < k; r++) if (r !== c && A[r][c]){
+        const f = A[r][c];
+        for (let j = 0; j < 2 * k; j++) A[r][j] -= f * A[c][j];
+      }
+    }
+    const inv = A.map(r => r.slice(k));
+    const xty = new Array(k).fill(0);
+    X.forEach((xi, i) => { for (let a = 0; a < k; a++) xty[a] += xi[a] * y[i]; });
+    const beta = inv.map(r => r.reduce((s, v, j) => s + v * xty[j], 0));
+    let rss = 0;
+    X.forEach((xi, i) => { const f = xi.reduce((s, v, a) => s + v * beta[a], 0); rss += (y[i] - f) ** 2; });
+    const s2 = rss / (n - k);
+    return { beta, se: inv.map((r, a) => Math.sqrt(Math.max(0, s2 * r[a]))), n, k };
+  }
+
+  function estimateDepreciation(){
+    const rows = rowsFor(LATEST, "y");
+    if (rows.length < 12) return { rows, fit: null, reason: "few" };
+    if (new Set(rows.map(r => r.year)).size < 2) return { rows, fit: null, reason: "oneyear" };
+    let facets = CONTROLS.filter(([f]) => state[f] === "all");
+    while (true){
+      const cols = [];                                  // 每個控制條件：以最常見的類別為基準
+      for (const [, key] of facets){
+        const cnt = new Map();
+        rows.forEach(r => cnt.set(r[key], (cnt.get(r[key]) || 0) + 1));
+        const base = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        for (const lv of cnt.keys()) if (lv !== base) cols.push(r => r[key] === lv ? 1 : 0);
+      }
+      const X = rows.map(r => [1, SNAP_YEAR - r.year, r.km / 1e4, ...cols.map(fn => fn(r))]);
+      const k = X[0].length;
+      if (rows.length - k >= 10){
+        const fit = ols(X, rows.map(r => Math.log(r.price)));
+        if (fit) return { rows, fit, controls: facets.map(c => c[2]) };
+      }
+      if (!facets.length) return { rows, fit: null, reason: "few" };
+      facets = facets.slice(0, -1);                     // 樣本撐不起全部控制時，從世代開始逐一拿掉
+    }
+  }
+
+  let lastDep = null;                                   // 車齡曲線要借用這裡的同世代年跌率
+  function renderDepreciation(){
+    const est = estimateDepreciation();
+    lastDep = est;
+    const selMed = stats(rowsFor(LATEST)).med || stats(est.rows).med;
+    const box = (id, label, idx) => {
+      const el = $(id);
+      if (!est.fit){
+        el.className = "dp na";
+        el.innerHTML = `<p class="k">${label}</p><p class="v"><b>無法估計</b></p>`;
+        return;
+      }
+      const b = est.fit.beta[idx], t = b / est.fit.se[idx];
+      const pct = Math.expm1(b) * 100, down = pct < 0;
+      const amt = selMed ? Math.abs(selMed * Math.expm1(b)) / 1e4 : null;
+      el.className = "dp";
+      el.innerHTML = `<p class="k">${label}約${down ? "跌" : "漲"}</p>
+        <p class="v"><b>${Math.abs(pct).toFixed(1)}</b><span>%</span></p>
+        ${amt != null ? `<p class="w">約 ${amt.toFixed(1)} 萬</p>` : ""}
+        ${Math.abs(t) < 2 ? '<span class="tag">差異不明顯，僅供參考</span>' : ""}`;
+    };
+    box("dp-age", "每多 1 年", 1);
+    box("dp-km", "每多 1 萬公里", 2);
+
+    const note = $("dp-note");
+    if (!est.fit){
+      $("dp-sub").textContent = "";
+      note.textContent = est.reason === "oneyear"
+        ? "符合條件的車都是同一個年份，算不出每年的跌幅。請放寬車型、配備或世代條件。"
+        : `符合條件的車只有 ${est.rows.length} 台，不足以可靠地估計跌幅。請放寬條件。`;
+      return;
+    }
+    $("dp-sub").textContent = `由同條件 ${est.fit.n} 台在售車推估`
+      + (state.y !== "all" ? "（估算時不限年份，需要不同年份的車才算得出每年跌幅）" : "")
+      + (selMed ? `；金額以目前條件的中位價 ${fmt1(selMed)} 萬換算` : "") + "。";
+    note.textContent = (est.controls.length
+        ? `已排除${est.controls.join("、")}差異的影響，`
+        : "")
+      + "數字是「其他條件相同時」多一年、多一萬公里的開價差距。這是在售車開價之間的統計關係，實際成交與個別車況會有出入。";
+  }
+
+  /* ---------- 車齡曲線 ----------
+     ln(開價) = a + c·里程 + Σ 各車齡的虛擬變數 + 控制項
+     每個車齡各自一個係數，不假設每年跌幅相同，才看得出曲線在哪裡轉平。
+     樣本少於 3 台的車齡不估；控制項預測時取樣本平均（反映目前條件下的車型組成）。 */
+  const ageOf = r => SNAP_YEAR - r.year;
+  const medianOf = arr => q([...arr].sort((a, b) => a - b), .5);
+  const BATTERY_YEARS = 8;                              // Tesla 電池保固多為 8 年（里程上限依車型而異）
+
+  function fitCurve(rows, keys){
+    const cnt = new Map();
+    rows.forEach(r => cnt.set(ageOf(r), (cnt.get(ageOf(r)) || 0) + 1));
+    const ages = [...cnt.keys()].filter(a => cnt.get(a) >= 3).sort((a, b) => a - b);
+    const use = rows.filter(r => cnt.get(ageOf(r)) >= 3);
+    if (ages.length < 2) return null;
+    keys = [...keys];
+    while (true){
+      const ctl = [];
+      for (const key of keys){
+        const c = new Map();
+        use.forEach(r => c.set(r[key], (c.get(r[key]) || 0) + 1));
+        const base = [...c.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        for (const lv of c.keys()) if (lv !== base) ctl.push({ key, lv });
+      }
+      const X = use.map(r => [1, r.km / 1e4, ...ages.slice(1).map(a => ageOf(r) === a ? 1 : 0),
+                                ...ctl.map(c => r[c.key] === c.lv ? 1 : 0)]);
+      if (use.length - X[0].length >= 10){
+        const y = use.map(r => Math.log(r.price));
+        const fit = ols(X, y);
+        if (fit){
+          const off = 1 + ages.length;
+          const mean = ctl.map(c => use.filter(r => r[c.key] === c.lv).length / use.length);
+          const present = Object.fromEntries(keys.map(k => [k, new Set(use.map(r => r[k]))]));
+          const resid = X.map((xi, i) => y[i] - xi.reduce((s, v, j) => s + v * fit.beta[j], 0))
+                         .sort((a, b) => a - b);
+          return {
+            n: use.length, ages, cnt, keys, fit, resid,
+            idx: new Map(ages.map((a, i) => [a, i ? fit.beta[1 + i] : 0])),
+            typicalKm: new Map(ages.map(a => [a, medianOf(use.filter(r => ageOf(r) === a).map(r => r.km))])),
+            // 指定了類別就用該類別的係數；沒指定（或樣本裡沒有）就用樣本平均
+            ctlLog(levels){
+              let v = 0;
+              ctl.forEach((c, j) => {
+                const b = fit.beta[off + j], lv = levels ? levels[c.key] : null;
+                v += (lv != null && present[c.key].has(lv)) ? (lv === c.lv ? b : 0) : b * mean[j];
+              });
+              return v;
+            },
+          };
+        }
+      }
+      if (!keys.length) return null;
+      keys = keys.slice(0, -1);
+    }
+  }
+
+  // 資料裡有的車齡用估計值；夾在中間的線性內插；超出範圍用同世代年跌率外推
+  function ageIndex(cv, a, slope){
+    if (cv.idx.has(a)) return { v: cv.idx.get(a), kind: "data" };
+    const lo = cv.ages.filter(x => x < a).pop(), hi = cv.ages.find(x => x > a);
+    if (lo != null && hi != null)
+      return { v: cv.idx.get(lo) + (cv.idx.get(hi) - cv.idx.get(lo)) * (a - lo) / (hi - lo), kind: "interp" };
+    if (slope == null) return null;
+    const ref = lo != null ? lo : hi;
+    return { v: cv.idx.get(ref) + slope * (a - ref), kind: "extrap" };
+  }
+  function priceAt(cv, a, km, slope, levels){
+    const ai = ageIndex(cv, a, slope);
+    if (!ai) return null;
+    return { p: Math.exp(cv.fit.beta[0] + cv.fit.beta[1] * km / 1e4 + ai.v + cv.ctlLog(levels)), kind: ai.kind };
+  }
+
+  /* 甜蜜點＝轉折點：從這個車齡往後，每一段的年化跌幅都不明顯高於同世代的正常跌幅
+     （門檻：正常跌幅的 1.25 倍與「正常 + 2 個百分點」取大者）。只用樣本 ≥ 5 台的車齡，
+     且至少要有三個這樣的車齡，才算得出兩段以上的變化。
+     「每年花最少錢」不能當甜蜜點——那永遠是最舊的車，因為車價本來就低。 */
+  function findKnee(cv, slope){
+    if (slope == null) return { age: null, reason: "few" };
+    const rate = -Math.expm1(slope), thr = Math.max(rate * 1.25, rate + 0.02);
+    const good = cv.ages.filter(a => cv.cnt.get(a) >= 5);
+    const steps = good.slice(1).map((b, i) => {
+      const a = good[i];
+      return { a, b, d: 1 - Math.exp((cv.idx.get(b) - cv.idx.get(a)) / (b - a)) };
+    });
+    if (good.length < 3) return { age: null, rate, thr, steps, reason: "few" };
+    for (let i = 0; i < good.length - 1; i++)
+      if (steps.slice(i).every(s => s.d <= thr)) return { age: good[i], rate, thr, steps };
+    return { age: null, rate, thr, steps, reason: "none" };
+  }
+
+  let sweet = null;                                     // 目前條件下的車齡曲線與甜蜜點
+  function renderSweet(){
+    const rows = rowsFor(LATEST, "y");
+    const keys = [["f", "fam"], ...(EQUIP ? [["a", "adas"]] : []), ["s", "src"]]
+      .filter(([f]) => state[f] === "all").map(x => x[1]);
+    const cv = rows.length >= 12 ? fitCurve(rows, keys) : null;
+    const slope = lastDep && lastDep.fit ? lastDep.fit.beta[1] : null;
+    sweet = { cv, slope, knee: cv ? findKnee(cv, slope) : null };
+    drawAgeCurve();
+    renderOwnership();
+  }
+
+  function drawAgeCurve(){
+    const box = $("c-age"), sw = $("cv-sweet"), note = $("cv-note");
+    box.innerHTML = "";
+    const { cv, slope, knee } = sweet || {};
+    if (!cv){
+      $("cv-sub").textContent = "";
+      sw.hidden = true; note.hidden = true;
+      box.innerHTML = '<p class="note">符合條件的車太少，畫不出車齡曲線。請放寬車型、配備或來源條件。</p>';
+      return;
+    }
+    sw.hidden = false; note.hidden = false;
+    // 世代分界：Tesla 是改款年，Cayenne 是新世代的起始年（9YB = 2024）
+    const mk = D.models[state.m], ry = (D.gen_boundary || {})[mk], ra = ry != null ? SNAP_YEAR - ry : null;
+    const a0 = cv.ages[0], minA = a0, maxA = cv.ages[cv.ages.length - 1];
+    const rel = a => Math.exp(cv.idx.get(a) - cv.idx.get(a0)) * 100;
+    const kmPct = Math.expm1(cv.fit.beta[1]) * 100;
+    $("cv-sub").textContent = `由同條件 ${cv.n} 台在售車估計，里程固定下比較各車齡的開價（另外每多 1 萬公里 `
+      + `${kmPct < 0 ? "−" : "+"}${Math.abs(kmPct).toFixed(1)}%）。`;
+
+    // 甜蜜點說明
+    if (knee && knee.age != null){
+      const k = knee.age, steep = knee.steps.filter(s => s.d > knee.thr);
+      const genSteep = ra != null && steep.some(s => s.a <= ra && s.b >= ra);
+      sw.innerHTML = `<b>甜蜜點：${k} 年車（${SNAP_YEAR - k} 年式）。</b>`
+        + `從這個車齡往後，每年跌幅都在 ${(knee.thr * 100).toFixed(1)}% 以內`
+        + `（這個車系同世代的正常跌幅約每年 ${(knee.rate * 100).toFixed(1)}%）；`
+        + (steep.length
+            ? `再新一點就會碰上前段的陡降（${steep.map(s => `${s.a}→${s.b} 年每年 −${(s.d * 100).toFixed(0)}%`).join("、")}）`
+              + (genSteep ? `，而這段陡降主要來自 ${ry} 年的改款：新一代上市，舊一代整批降價。` : "。")
+            : "曲線從頭就很平緩。");
+    } else if (knee && knee.reason === "none"){
+      sw.innerHTML = "<b>目前看不出轉折點。</b>往後每一段都還有明顯高於正常的跌幅，曲線還沒轉平；可以等下個月資料再看。";
+    } else {
+      sw.innerHTML = "<b>還判斷不出甜蜜點。</b>樣本夠多（5 台以上）的車齡不到三個，看不出曲線在哪裡轉平。";
+    }
+    note.textContent = "這是今天在售車的橫斷面：不同車齡的車也出自不同世代，所以跨過改款年的那段跌幅，"
+      + "包含新舊世代本身的價差，不全是「車變舊」造成的。資料累積幾個月後，會更清楚。";
+
+    // 圖
+    const Wd = Math.max(300, box.clientWidth || 600), H = 270;
+    const M = { l: 44, r: 16, t: 40, b: 46 };
+    const iw = Wd - M.l - M.r, ih = H - M.t - M.b;
+    const span = maxA - minA + 1;
+    const sx = a => M.l + (a - minA + 0.5) / span * iw;
+    const t = niceTicks(Math.min(...cv.ages.map(rel)) * 0.9, 106, 4);
+    const sy = v => M.t + ih - (v - t.lo) / (t.hi - t.lo) * ih;
+    const svg = el("svg", { viewBox: `0 0 ${Wd} ${H}`, role: "img", "aria-label": "各車齡的相對開價" });
+
+    if (ra >= minA - 0.5 && ra <= maxA + 0.5){          // 改款年
+      const w = iw / span;
+      svg.appendChild(el("rect", { x: sx(ra) - w / 2, y: M.t, width: w, height: ih }, "fill:var(--sunk);opacity:.7"));
+      const lab = el("text", { x: sx(ra), y: M.t - 8, "text-anchor": "middle" },
+        "font-family:var(--f-body);font-size:11px;fill:var(--ink-2)");
+      lab.textContent = `${ry} 改款`; svg.appendChild(lab);
+      if (sx(ra) - M.l > 60){
+        const l = el("text", { x: M.l + 2, y: M.t - 8 }, "font-family:var(--f-body);font-size:10.5px;fill:var(--ink-3)");
+        l.textContent = "← 新世代"; svg.appendChild(l);
+      }
+      if (M.l + iw - sx(ra) > 60){
+        const r = el("text", { x: M.l + iw - 2, y: M.t - 8, "text-anchor": "end" }, "font-family:var(--f-body);font-size:10.5px;fill:var(--ink-3)");
+        r.textContent = "舊世代 →"; svg.appendChild(r);
+      }
+    }
+    for (const v of t.ticks){
+      svg.appendChild(el("line", { x1: M.l, x2: M.l + iw, y1: sy(v), y2: sy(v) }, "stroke:var(--line);stroke-width:1"));
+      const tx = el("text", { x: M.l - 8, y: sy(v) + 4, "text-anchor": "end" }, TXT); tx.textContent = v; svg.appendChild(tx);
+    }
+    for (let a = minA; a <= maxA; a++){
+      const t1 = el("text", { x: sx(a), y: H - 24, "text-anchor": "middle" }, TXT);
+      t1.textContent = `${a} 年`; svg.appendChild(t1);
+      const t2 = el("text", { x: sx(a), y: H - 10, "text-anchor": "middle" }, "font-family:var(--f-mono);font-size:10px;fill:var(--ink-3);opacity:.8");
+      t2.textContent = SNAP_YEAR - a; svg.appendChild(t2);
+    }
+    const ay = el("text", { x: 0, y: 12, "text-anchor": "start" }, TXT);
+    ay.textContent = `相對價格（${a0} 年車＝100）`; svg.appendChild(ay);
+
+    // 連線與每段年化跌幅
+    const thr = knee && knee.thr != null ? knee.thr : Infinity;
+    cv.ages.slice(1).forEach((b, i) => {
+      const a = cv.ages[i], d = 1 - Math.exp((cv.idx.get(b) - cv.idx.get(a)) / (b - a));
+      svg.appendChild(el("line", { x1: sx(a), y1: sy(rel(a)), x2: sx(b), y2: sy(rel(b)) },
+        `stroke:var(--brand);stroke-width:2;${b - a > 1 ? "stroke-dasharray:5 4" : ""}`));
+      const lab = el("text", { x: (sx(a) + sx(b)) / 2, y: Math.min(sy(rel(a)), sy(rel(b))) - 9, "text-anchor": "middle" },
+        `font-family:var(--f-mono);font-size:10.5px;font-weight:600;fill:${d > thr ? "var(--brand)" : "var(--ink-3)"}`);
+      lab.textContent = `−${(d * 100).toFixed(0)}%/年`; svg.appendChild(lab);
+    });
+    for (const a of cv.ages){
+      const n = cv.cnt.get(a), x = sx(a), y = sy(rel(a));
+      if (knee && knee.age === a){
+        svg.appendChild(el("circle", { cx: x, cy: y, r: 11 }, "fill:none;stroke:var(--brand);stroke-width:2"));
+        const s = el("text", { x, y: y + 26, "text-anchor": "middle" },
+          "font-family:var(--f-body);font-size:12px;font-weight:700;fill:var(--brand)");
+        s.textContent = "甜蜜點"; svg.appendChild(s);
+      }
+      const c = el("circle", { cx: x, cy: y, r: 5.5 }, n >= 5
+        ? "fill:var(--brand);stroke:var(--surface);stroke-width:2"
+        : "fill:var(--surface);stroke:var(--brand);stroke-width:2");
+      const i = cv.ages.indexOf(a), prev = i ? cv.ages[i - 1] : null;
+      const html = `<b>${a} 年車（${SNAP_YEAR - a} 年式）</b><br>相對價格 ${rel(a).toFixed(1)}　在售 ${n} 台`
+        + (prev != null ? `<br>比 ${prev} 年車每年少 ${((1 - Math.exp((cv.idx.get(a) - cv.idx.get(prev)) / (a - prev))) * 100).toFixed(1)}%` : "");
+      c.addEventListener("pointermove", e => showTip(e, html));
+      c.addEventListener("pointerleave", hideTip);
+      svg.appendChild(c);
+    }
+    box.appendChild(svg);
+  }
+
+  /* ---------- 持有成本 ----------
+     假設：N 年後這台車的價格，等於今天同車齡、同里程的車。
+     買入里程取該車齡在售車的中位里程，之後每年加上使用者設定的里程。 */
+  function renderOwnership(){
+    const H = state.h, ak = state.ak;
+    [...document.querySelectorAll("#f-hold .chip")].forEach(b =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.v) === H)));
+    $("ak").value = ak;
+    $("ak-out").textContent = `${ak} 萬公里`;
+    $("own-sell-h").textContent = `${H} 年後賣價`;
+    const body = $("own-body"), sum = $("own-sum"), note = $("own-note");
+    const { cv, slope, knee } = sweet || {};
+    if (!cv){
+      body.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:left">符合條件的車太少，無法試算。</td></tr>';
+      sum.textContent = ""; note.hidden = true; return;
+    }
+    note.hidden = false;
+    const rb = (D.gen_boundary || {})[D.models[state.m]];
+    const ra = rb != null ? SNAP_YEAR - rb : null;
+    const rows = cv.ages.map(a => {
+      const km0 = cv.typicalKm.get(a);
+      const buy = priceAt(cv, a, km0, slope), sell = priceAt(cv, a + H, km0 + H * ak * 1e4, slope);
+      if (!buy || !sell) return null;
+      const per = (buy.p - sell.p) / H;
+      return { a, km0, buy: buy.p, sell: sell.p, kind: sell.kind, per,
+               gen: ra != null && a <= ra && a + H >= ra, battery: a + H > BATTERY_YEARS, n: cv.cnt.get(a) };
+    }).filter(Boolean);
+    const k = knee && knee.age != null ? knee.age : null;
+    const best = rows.find(r => r.a === k), young = rows[0];
+    $("own-gap-h").textContent = best ? `多花（${H} 年）` : `${H} 年合計`;
+    body.innerHTML = rows.map(r => {
+      const flags = [];
+      if (r.a === k) flags.push('<span class="flag best">甜蜜點</span>');
+      if (r.kind === "extrap") flags.push('<span class="flag">賣價為推估</span>');
+      if (r.kind === "interp") flags.push('<span class="flag">賣價為內插</span>');
+      if (r.gen) flags.push('<span class="flag hot">含改款斷點</span>');
+      if (r.battery) flags.push('<span class="flag hot">賣時超過 8 年</span>');
+      if (r.n < 5) flags.push('<span class="flag">樣本少</span>');
+      return `<tr class="${r.a === k ? "best" : ""}">
+        <td>${r.a} 年車 <span class="muted">${SNAP_YEAR - r.a}</span></td>
+        <td>${fmt1(r.buy)}</td><td>${fmt1(r.sell)}</td><td><b>${fmt1(r.per)}</b></td>
+        <td>${!best ? fmt1(r.per * H)
+              : r.a === k ? '<span class="muted">—</span>'
+              : (r.per >= best.per ? "+" : "−") + fmt1(Math.abs(r.per - best.per) * H)
+            }</td><td class="flags">${flags.join("")}</td></tr>`;
+    }).join("");
+
+    if (best){
+      sum.innerHTML = `開 <b>${H} 年</b>、每年 <b>${ak} 萬公里</b>：買<b>甜蜜點的 ${best.a} 年車</b>，買價約 ${fmt1(best.buy)} 萬，`
+        + `${H} 年後約 ${fmt1(best.sell)} 萬，<b>每年約花 ${fmt1(best.per)} 萬</b>（${H} 年合計約 ${fmt1(best.per * H)} 萬）。`
+        + (young && young.a !== best.a
+            ? `買最新的 ${young.a} 年車則每年約花 ${fmt1(young.per)} 萬，多 ${fmt1(young.per - best.per)} 萬。` : "");
+    } else {
+      sum.textContent = `開 ${H} 年、每年 ${ak} 萬公里的試算如下。目前判斷不出甜蜜點，可以比較各車齡的每年成本。`;
+    }
+    note.textContent = `單看「每年成本」，永遠是越舊越省——車價本來就低，所以甜蜜點不是表中最便宜的那一列，`
+      + `而是跌最兇的那段已經過去、車又盡量新的位置。試算假設 ${H} 年後這台車的價格，等於今天同車齡、同里程的車；`
+      + `標「含改款斷點」的列，推算路徑跨過了今天新舊世代的價差，未來會不會再有一次同樣的跌幅，要看下一代何時上市。`
+      + `超出資料範圍的年份以同世代年跌率推估。`
+      + (best ? `「多花」欄＝買這一列、開 ${H} 年，合計比買甜蜜點多掏出去的錢。` : ``)
+      + `這裡一律用金額比較：「折價佔買價的百分比」會因為貴車的分母大而偏低，看起來划算、實際掏出去的錢卻更多，所以不列。`;
+  }
+
+  /* ---------- 這台划算嗎 ----------
+     以同車系全部在售車（不套用頁面篩選）估計：車齡、里程、車型、配備、來源。
+     使用者看中的那台不知道來自哪個平台，來源取樣本平均。 */
+  let deal = { model: -1, cv: null, slope: null };
+  function fitLinearSlope(rows){
+    let keys = EQUIP ? ["fam", "adas", "src", "gen"] : ["fam", "src", "gen"];
+    while (true){
+      const ctl = [];
+      for (const key of keys){
+        const c = new Map();
+        rows.forEach(r => c.set(r[key], (c.get(r[key]) || 0) + 1));
+        const base = [...c.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        for (const lv of c.keys()) if (lv !== base) ctl.push({ key, lv });
+      }
+      const X = rows.map(r => [1, ageOf(r), r.km / 1e4, ...ctl.map(c => r[c.key] === c.lv ? 1 : 0)]);
+      if (rows.length - X[0].length >= 10){
+        const fit = ols(X, rows.map(r => Math.log(r.price)));
+        if (fit) return fit.beta[1];
+      }
+      if (!keys.length) return null;
+      keys = keys.slice(0, -1);
+    }
+  }
+  function renderDeal(){
+    if (deal.model !== state.m){
+      const rows = ROWS.filter(r => r.month === LATEST && r.model === state.m);
+      const dkeys = EQUIP ? ["fam", "adas", "src"] : ["fam", "src"];
+      deal = { model: state.m, rows, cv: rows.length >= 12 ? fitCurve(rows, dkeys) : null,
+               slope: rows.length >= 12 ? fitLinearSlope(rows) : null };
+      const years = [...new Set(rows.map(r => r.year))].sort((a, b) => b - a);
+      const yMin = Math.min(...years), yMax = Math.max(...years);
+      const opts = [];
+      for (let y = yMax; y >= yMin; y--) opts.push(`<option value="${y}">${y}</option>`);
+      $("d-year").innerHTML = opts.join("");
+      $("d-fam").innerHTML = '<option value="">不確定</option>' + optionsFor("f")
+        .map(o => `<option value="${o.v}">${o.label}</option>`).join("");
+      if (EQUIP)
+        $("d-adas").innerHTML = '<option value="">不確定</option>' + EQ_ORDER
+          .map((c, i) => c === "UNKNOWN" ? "" : `<option value="${i}">${EQUIP.label[c]}</option>`).join("");
+      // 預設帶入頁面目前的條件，讓卡片一打開就有一個實際的例子
+      const yDef = state.y !== "all" ? Number(state.y) : Math.round(medianOf(rows.map(r => r.year)));
+      $("d-year").value = yDef;
+      $("d-km").value = (state.k / 1e4).toFixed(1);
+      $("d-fam").value = state.f !== "all" ? state.f : "";
+      $("d-adas").value = EQUIP && state.a !== "all" && EQ_ORDER[state.a] !== "UNKNOWN" ? state.a : "";
+      const p = deal.cv && priceAt(deal.cv, SNAP_YEAR - yDef, state.k, deal.slope,
+        { fam: state.f !== "all" ? Number(state.f) : null, adas: $("d-adas").value !== "" ? Number($("d-adas").value) : null });
+      $("d-price").value = p ? (p.p / 1e4).toFixed(1) : "";
+    }
+    renderDealResult();
+  }
+  function renderDealResult(){
+    const out = $("deal-out"), cv = deal.cv;
+    if (!cv){ out.innerHTML = '<p class="note">這個車系的在售車太少，無法試算。</p>'; return; }
+    const year = Number($("d-year").value), km = Number($("d-km").value) * 1e4, ask = Number($("d-price").value) * 1e4;
+    if (!year || !(km >= 0) || !(ask > 0)){ out.innerHTML = '<p class="note">請輸入年份、里程與開價。</p>'; return; }
+    const fam = $("d-fam").value, adas = $("d-adas").value;
+    const levels = { fam: fam !== "" ? Number(fam) : null, adas: adas !== "" ? Number(adas) : null };
+    const pr = priceAt(cv, SNAP_YEAR - year, km, deal.slope, levels);
+    if (!pr){ out.innerHTML = '<p class="note">這個年份超出資料範圍，無法估計。</p>'; return; }
+    const r0 = Math.log(ask) - Math.log(pr.p), res = cv.resid;
+    const q25 = q(res, .25), q75 = q(res, .75);
+    const cheaper = res.filter(v => v > r0).length / res.length;
+    const diff = (ask / pr.p - 1) * 100;
+    const v = r0 < q25 ? ["low", "開價偏低"] : r0 > q75 ? ["high", "開價偏高"] : ["fair", "落在行情內"];
+    const advice = {
+      low: "價格有吸引力，但先確認車況、事故與泡水紀錄、電池健康度——明顯低於行情的車常有原因。",
+      fair: "價格合理，可以就車況與配備再談一點。",
+      high: `開價高於多數同類車，有議價空間，可以拿合理價 ${fmt1(pr.p)} 萬當參考去談。`,
+    }[v[0]];
+    const unsure = [fam === "" ? "車型" : null, (EQUIP && adas === "") ? "配備" : null].filter(Boolean);
+    out.innerHTML = `<span class="verdict ${v[0]}">${v[1]}</span>
+      <p class="line">同條件的合理價約 <b>${fmt1(pr.p)} 萬</b>，中間一半落在 <b>${fmt1(pr.p * Math.exp(q25))}–${fmt1(pr.p * Math.exp(q75))} 萬</b>。</p>
+      <p class="line">${Math.abs(diff) < 0.5 ? "這台開價與合理價幾乎相同" : `這台開價比合理價${diff < 0 ? "低" : "高"} <b>${Math.abs(diff).toFixed(1)}%</b>`}，比 <b>${(cheaper * 100).toFixed(0)}%</b> 的同類在售車划算。</p>
+      <p class="line">${advice}</p>
+      <p class="hint">由 ${D.model_label[D.models[state.m]]} ${cv.n} 台在售車估計`
+      + (unsure.length ? `；${unsure.join("、")}不確定時以在售車的平均組成估計` : "")
+      + (pr.kind === "extrap" ? "；這個年份超出資料範圍，是推估值" : pr.kind === "interp" ? "；這個年份在售車太少，由前後年份內插" : "")
+      + "。</p>";
+  }
+
+  function renderResults(){
+    const mk = D.models[state.m];
+    const cur = rowsFor(LATEST);
+    const st = stats(cur);
+    const b = bucketOf(state.k);
+    const inB = cur.filter(r => bucketOf(r.km) === b);
+    const sb = stats(inB);
+
+    // 條件摘要
+    const parts = [`<b>${D.model_label[mk]}</b>`];
+    if (state.y !== "all") parts.push(state.y + " 年");
+    if (state.f !== "all") parts.push(D.families.label[D.families.order[state.f]]);
+    if (EQUIP && state.a !== "all") parts.push(EQUIP.label[EQ_ORDER[state.a]]);
+    if (state.g !== "all") parts.push(D.generations.label[D.generations.order[state.g]]);
+    if (state.s !== "all") parts.push(D.source_label[D.sources[state.s]]);
+    $("cfg").innerHTML = parts.join("　·　");
+    $("km-out").textContent = `${wan(state.k).toFixed(1)} 萬公里　·　級距 ${bucketLabel(b)}`;
+
+    // 估計：你的里程所在級距
+    let html;
+    if (sb.n >= 1){
+      html = `<p class="k">這個里程級距的開價中位數</p>
+        <div class="big"><span class="v">${fmt1(sb.med)}</span><span class="u">萬</span></div>
+        <p class="rng">${sb.n >= 4 ? `中間一半落在 ${fmt1(sb.p25)}–${fmt1(sb.p75)} 萬` : `區間 ${fmt1(sb.min)}–${fmt1(sb.max)} 萬`}　·　${sb.n} 台</p>`;
+    } else if (st.n){
+      const bs = [...new Set(cur.map(r => bucketOf(r.km)))].sort((x, y) => Math.abs(x - b) - Math.abs(y - b));
+      const nb = bs[0], ns = stats(cur.filter(r => bucketOf(r.km) === nb));
+      html = `<p class="k">這個里程級距目前沒有同條件的在售車</p>
+        <p class="empty">最接近的是 ${bucketLabel(nb)}：中位 ${fmt1(ns.med)} 萬（${ns.n} 台）</p>`;
+    } else {
+      html = `<p class="k">這組條件目前沒有在售車</p>
+        <p class="empty">試著放寬年份、車型或配備。</p>`;
+    }
+    $("est").innerHTML = html;
+
+    $("st-n").textContent = st.n + " 台";
+    $("st-med").textContent = st.n ? fmt1(st.med) + " 萬" : "—";
+    $("st-rng").textContent = st.n ? `${fmt0(st.min)}–${fmt0(st.max)}` : "—";
+
+    const warn = $("warn");
+    if (st.n > 0 && st.n < 5){
+      warn.hidden = false;
+      warn.textContent = `這組條件只有 ${st.n} 台在售，行情僅供參考。`;
+    } else if (sb.n === 1){
+      warn.hidden = false;
+      warn.textContent = "你的里程級距只有 1 台，這個數字是單一車輛的開價，不是市場行情。";
+    } else warn.hidden = true;
+
+    drawMileage(cur, b);
+    drawTrend(b);
+    renderTable(cur, b);
+  }
+
+  function bucketStats(list){
+    const map = new Map();
+    for (const r of list){ const k = bucketOf(r.km); if (!map.has(k)) map.set(k, []); map.get(k).push(r); }
+    return [...map.entries()].map(([k, l]) => ({ b: k, list: l, ...stats(l) })).sort((x, y) => x.b - y.b);
+  }
+
+  function renderTable(cur, sel){
+    const bs = bucketStats(cur);
+    $("t-body").innerHTML = bs.length ? bs.map(s => `<tr class="${s.b === sel ? "sel" : ""}">
+        <td>${bucketLabel(s.b)}</td><td>${s.n}</td>
+        <td${s.n < 2 ? ' class="muted"' : ""}>${fmt1(s.med)}</td>
+        <td${s.n < 4 ? ' class="muted"' : ""}>${s.n >= 4 ? fmt1(s.p25) + "–" + fmt1(s.p75) : "—"}</td>
+        <td>${fmt1(s.min)}–${fmt1(s.max)}</td></tr>`).join("")
+      : `<tr><td colspan="5" class="muted" style="text-align:left">沒有符合條件的在售車</td></tr>`;
+  }
+
+  /* ---------- 圖表共用 ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, style){
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (style) e.setAttribute("style", style);
+    return e;
+  }
+  function niceTicks(lo, hi, count){
+    const span = hi - lo || 1, raw = span / count;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || 10 * mag;
+    // 刻度要涵蓋整個座標範圍（含上下界），否則最高、最低的點會落在沒有刻度的地方
+    const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step;
+    const out = [];
+    for (let v = a; v <= b + 1e-9; v += step) out.push(+v.toFixed(6));
+    return { ticks: out, lo: a, hi: b };
+  }
+  const tip = $("tip");
+  function showTip(evt, html){
+    tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let x = evt.clientX + 14, y = evt.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = evt.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = evt.clientY - r.height - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+  const TXT = "font-family:var(--f-mono);font-size:11px;fill:var(--ink-3)";
+
+  /* ---------- 圖一：里程級距 × 開價 ---------- */
+  function drawMileage(cur, sel){
+    const box = $("c-km");
+    box.innerHTML = "";
+    if (!cur.length){ box.innerHTML = '<p class="note">沒有符合條件的在售車。</p>'; return; }
+    const Wd = Math.max(300, box.clientWidth || 600), H = Wd < 480 ? 260 : 300;
+    const M = { l: 44, r: 10, t: 22, b: 38 };
+    const iw = Wd - M.l - M.r, ih = H - M.t - M.b;
+    const bs = bucketStats(cur);
+    const bMax = Math.max(bs[bs.length - 1].b, sel);
+    const n = bMax + 1, band = iw / n;
+    const ps = cur.map(r => wan(r.price));
+    const t = niceTicks(Math.min(...ps) * 0.97, Math.max(...ps) * 1.03, 5);
+    const sx = b => M.l + band * (b + 0.5), sy = v => M.t + ih - (v - t.lo) / (t.hi - t.lo) * ih;
+
+    const svg = el("svg", { viewBox: `0 0 ${Wd} ${H}`, role: "img",
+      "aria-label": "各里程級距的開價分布" });
+    // 你的里程所在級距
+    svg.appendChild(el("rect", { x: M.l + band * sel, y: M.t, width: band, height: ih, rx: 4 }, "fill:var(--brand-soft)"));
+    for (const v of t.ticks){
+      svg.appendChild(el("line", { x1: M.l, x2: M.l + iw, y1: sy(v), y2: sy(v) }, "stroke:var(--line);stroke-width:1"));
+      const tx = el("text", { x: M.l - 8, y: sy(v) + 4, "text-anchor": "end" }, TXT); tx.textContent = v; svg.appendChild(tx);
+    }
+    const every = Math.ceil(n / Math.max(1, Math.floor(iw / 56)));
+    for (let b = 0; b < n; b += every){
+      const tx = el("text", { x: sx(b), y: H - 16, "text-anchor": "middle" }, TXT);
+      tx.textContent = `${(b * state.w).toFixed(1).replace(/\.0$/, "")}`; svg.appendChild(tx);
+    }
+    const ax = el("text", { x: M.l + iw / 2, y: H - 2, "text-anchor": "middle" }, TXT);
+    ax.textContent = "里程（萬公里，級距起點）"; svg.appendChild(ax);
+    const ay = el("text", { x: M.l - 8, y: 10, "text-anchor": "end" }, TXT);
+    ay.textContent = "萬元"; svg.appendChild(ay);
+
+    // 個別車輛（固定的偽隨機抖動，重繪時位置不跳動）
+    cur.forEach((r, i) => {
+      const j = ((Math.sin(i * 12.9898 + r.km) * 43758.5453) % 1 + 1) % 1 - 0.5;
+      svg.appendChild(el("circle", { cx: sx(bucketOf(r.km)) + j * band * 0.5, cy: sy(wan(r.price)), r: 2.4 },
+        "fill:var(--ink-3);opacity:.45"));
+    });
+    // 中間 50% 與中位數
+    const line = bs.filter(s => s.n >= 2);
+    if (line.length >= 2)
+      svg.appendChild(el("path", { d: line.map((s, i) => (i ? "L" : "M") + sx(s.b) + " " + sy(wan(s.med))).join(" "),
+        fill: "none" }, "stroke:var(--brand);stroke-width:2;stroke-linejoin:round"));
+    for (const s of bs){
+      if (s.n >= 4){
+        const y1 = sy(wan(s.p75)), y2 = sy(wan(s.p25));
+        svg.appendChild(el("rect", { x: sx(s.b) - 3, y: y1, width: 6, height: Math.max(2, y2 - y1), rx: 3 },
+          "fill:var(--ink-3);opacity:.5"));
+      }
+      svg.appendChild(s.n >= 2
+        ? el("circle", { cx: sx(s.b), cy: sy(wan(s.med)), r: 5 }, "fill:var(--brand);stroke:var(--surface);stroke-width:2")
+        : el("circle", { cx: sx(s.b), cy: sy(wan(s.med)), r: 4.5 }, "fill:var(--surface);stroke:var(--brand);stroke-width:2"));
+      const lab = el("text", { x: sx(s.b), y: sy(wan(s.n >= 4 ? s.p75 : s.max)) - 8, "text-anchor": "middle" },
+        "font-family:var(--f-mono);font-size:10px;fill:var(--ink-3)");
+      lab.textContent = s.n; svg.appendChild(lab);
+      const hit = el("rect", { x: M.l + band * s.b, y: M.t, width: band, height: ih }, "fill:transparent;cursor:pointer");
+      const html = `<b>${bucketLabel(s.b)}</b>　${s.n} 台<br>中位 <b>${fmt1(s.med)}</b> 萬`
+        + (s.n >= 4 ? `<br>中間 50%：${fmt1(s.p25)}–${fmt1(s.p75)} 萬` : "")
+        + `<br>最低–最高：${fmt1(s.min)}–${fmt1(s.max)} 萬`;
+      hit.addEventListener("pointermove", e => showTip(e, html));
+      hit.addEventListener("pointerleave", hideTip);
+      hit.addEventListener("click", () => { state.k = Math.round((s.b + 0.5) * W() / 1000) * 1000; $("km").value = state.k; renderResults(); writeState(); });
+      svg.appendChild(hit);
+    }
+    box.appendChild(svg);
+  }
+
+  /* ---------- 圖二：每月走勢 ---------- */
+  function drawTrend(sel){
+    const box = $("c-trend");
+    box.innerHTML = "";
+    const months = D.months;
+    const series = months.map((m, i) => {
+      const l = rowsFor(i);
+      const lb = l.filter(r => bucketOf(r.km) === sel);
+      return { m, all: l.length ? stats(l) : null, bk: lb.length ? stats(lb) : null };
+    });
+    $("lg-sel").textContent = `你的里程級距（${bucketLabel(sel)}）`;
+    $("trend-sub").textContent = months.length > 1
+      ? `${months[0]} 起，每月一個點。只計入該月有開價的在售車。`
+      : `目前只有 ${months[0]} 一期資料。`;
+    const note = $("trend-note");
+    if (months.length < 3){
+      note.hidden = false;
+      note.textContent = `走勢需要至少兩個月才畫得出線，三個月以上才看得出方向。下次更新是 ${D.next_update}，之後每月一次。`;
+    } else note.hidden = true;
+
+    const vals = series.flatMap(s => [s.all && s.all.med, s.bk && s.bk.med]).filter(v => v != null).map(wan);
+    if (!vals.length){ box.innerHTML = '<p class="note">沒有符合條件的資料。</p>'; return; }
+    const Wd = Math.max(300, box.clientWidth || 600), H = 220;
+    const M = { l: 44, r: 16, t: 20, b: 30 };
+    const iw = Wd - M.l - M.r, ih = H - M.t - M.b;
+    const pad = Math.max(3, (Math.max(...vals) - Math.min(...vals)) * 0.2);
+    const t = niceTicks(Math.min(...vals) - pad, Math.max(...vals) + pad, 4);
+    // 依實際月份距離定位，不是依序號——10、11 月的採集失敗留下的缺口，
+    // 不能被畫成跟相鄰月份一樣的間隔。
+    const mIdx = m => { const [y, mo] = m.split("-").map(Number); return y * 12 + mo; };
+    const mSpan = mIdx(months[months.length - 1]) - mIdx(months[0]);
+    const sx = i => mSpan === 0 ? M.l + iw / 2
+      : M.l + iw * (mIdx(months[i]) - mIdx(months[0])) / mSpan;
+    const sy = v => M.t + ih - (v - t.lo) / (t.hi - t.lo) * ih;
+    const svg = el("svg", { viewBox: `0 0 ${Wd} ${H}`, role: "img", "aria-label": "每月開價中位數走勢" });
+    for (const v of t.ticks){
+      svg.appendChild(el("line", { x1: M.l, x2: M.l + iw, y1: sy(v), y2: sy(v) }, "stroke:var(--line);stroke-width:1"));
+      const tx = el("text", { x: M.l - 8, y: sy(v) + 4, "text-anchor": "end" }, TXT); tx.textContent = v; svg.appendChild(tx);
+    }
+    const step = Math.ceil(months.length / Math.max(1, Math.floor(iw / 70)));
+    months.forEach((m, i) => {
+      if (i % step && i !== months.length - 1) return;
+      const tx = el("text", { x: sx(i), y: H - 8, "text-anchor": "middle" }, TXT); tx.textContent = m; svg.appendChild(tx);
+    });
+    const draw = (key, color, labelSide) => {
+      const pts = series.map((s, i) => s[key] ? { i, v: wan(s[key].med), n: s[key].n, m: s.m } : null).filter(Boolean);
+      if (pts.length >= 2)
+        svg.appendChild(el("path", { d: pts.map((p, k) => (k ? "L" : "M") + sx(p.i) + " " + sy(p.v)).join(" "), fill: "none" },
+          `stroke:${color};stroke-width:2;stroke-linejoin:round`));
+      pts.forEach((p, k) => {
+        const last = k === pts.length - 1;
+        const c = el("circle", { cx: sx(p.i), cy: sy(p.v), r: last ? 5 : 3.5 }, `fill:${color};stroke:var(--surface);stroke-width:2`);
+        c.addEventListener("pointermove", e => showTip(e, `<b>${p.m}</b><br>中位 <b>${p.v.toFixed(1)}</b> 萬　${p.n} 台`));
+        c.addEventListener("pointerleave", hideTip);
+        svg.appendChild(c);
+        if (last){
+          const tx = el("text", { x: sx(p.i) + (labelSide * 10), y: sy(p.v) + 4, "text-anchor": labelSide > 0 ? "start" : "end" },
+            `font-family:var(--f-mono);font-size:12px;font-weight:600;fill:var(--ink)`);
+          tx.textContent = p.v.toFixed(1) + " 萬"; svg.appendChild(tx);
+        }
+      });
+    };
+    draw("all", "var(--ink-2)", -1);
+    draw("bk", "var(--brand)", 1);
+    box.appendChild(svg);
+  }
+
+  /* ---------- 啟動 ---------- */
+  // 標題與頁尾聲明都來自資料檔：同一份模板服務多個站台。
+  // 上鎖畫面（沒有鑰匙）停在中性標題，不透露這個網址在追哪個車系。
+  document.title = D.heading;
+  $("heading").textContent = D.heading;
+  $("fresh").textContent = D.latest_snapshot;
+  $("next").textContent = D.next_update;
+  $("legal-date").textContent = D.latest_snapshot;
+  const L_ = D.legal || {};
+  $("legal-sources").innerHTML = (L_.sources || []).map(s => `<li>${s}</li>`).join("");
+  $("legal-trademark").textContent = L_.trademark || "";
+  if (L_.issues) $("legal-issues").href = L_.issues;
+  if (EQUIP){
+    $("g-adas").hidden = false;
+    $("l-adas").textContent = `配備（${EQUIP.name}）`;
+  } else {
+    $("d-adas-wrap").hidden = true;      // 划算試算也不該出現配備欄
+  }
+  // 桌機有側欄空間，進階條件預設展開；手機預設收合，讓答案先出現
+  if (window.matchMedia && matchMedia("(min-width:920px)").matches) $("more").open = true;
+  readState();
+  update();
+  // 只在寬度改變時重畫；重畫本身會改變高度，不能拿高度當觸發條件
+  let rt, lastW = $("c-km").clientWidth;
+  if ("ResizeObserver" in window)
+    new ResizeObserver(() => {
+      const w = $("c-km").clientWidth;
+      if (w === lastW) return;
+      lastW = w; clearTimeout(rt); rt = setTimeout(() => { renderResults(); drawAgeCurve(); }, 80);
+    }).observe($("c-km"));
+  window.addEventListener("hashchange", () => { readState(); update(); });
+})();
+</script>
